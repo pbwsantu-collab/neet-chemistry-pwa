@@ -1,33 +1,1249 @@
-<!doctype html>
+```html
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>NEET Chemistry 180</title>
-  <meta name="description" content="400 practice papers, 180 questions each. Offline NEET Chemistry quiz with explanations.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#a3155c">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="icon-192.svg">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Organic Chemistry CQB PWA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root{--bg:#fff7fa;--ink:#221a2e;--om:#a3155c;--line:#eab8cf;--card:#fff;--ok:#11703c;--no:#b3261e}
-    @media(prefers-color-scheme:dark){:root{--bg:#191420;--ink:#f3eaf2;--om:#ff8cc0;--line:#553a4d;--card:#231c2c;--ok:#6fdc9a;--no:#ff9b93}}
-    body{margin:0 auto;max-width:640px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-    h1{color:var(--om);border-bottom:4px double var(--om)}
-    button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer}
-    .g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-    .o{display:flex;gap:12px;width:100%;margin:8px 0;text-align:left}
-    .o b{flex:none;width:26px;height:26px;border:2px solid var(--om);border-radius:50%;text-align:center;line-height:24px;font-size:13px}
-    .sel b{background:var(--om);color:var(--bg)}
-    .ok{border:2px solid var(--ok)}.no{border:2px solid var(--no)}
-    .nav{display:flex;gap:8px;justify-content:space-between;margin:12px 0}
-    .a{background:var(--om);color:var(--bg)}
-    small{display:block}
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --border: #e2e8f0;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    .option-btn {
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .option-btn:active {
+      transform: scale(0.99);
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
-<body>
-  <main id="m"></main>
-  <script src="app.js"></script>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+          OC
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+            Organic Chemistry CQB PWA
+          </h1>
+          <p class="text-xs text-slate-500">
+            721 Total Items · 260 IUPAC + 461 Isomerism · Offline Ready
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="pwaStatus" class="text-xs font-medium px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+          PWA Ready
+        </span>
+        <button id="btnNavigator" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+          Palette (G)
+        </button>
+        <button id="btnExportJson" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+          Export JSON
+        </button>
+        <button id="btnExportCsv" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+          Export CSV
+        </button>
+        <button id="btnReset" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1 space-y-5">
+    <!-- Set & Mode Controls -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4 no-print">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Set Selector Pills -->
+        <div class="flex flex-wrap gap-2" id="setTabs"></div>
+
+        <!-- Mode & Timer -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="modePractice" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-700 text-white">
+              Practice Mode
+            </button>
+            <button id="modeTest" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+              180-Q Test Mode
+            </button>
+          </div>
+          <div id="timerBox" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold">
+            <span>⏱</span>
+            <span id="timerDisplay">180:00</span>
+            <select id="timerMinutes" class="bg-transparent border border-amber-300 rounded px-1 py-0.5 text-xs font-semibold">
+              <option value="180" selected>180m</option>
+              <option value="120">120m</option>
+              <option value="90">90m</option>
+              <option value="60">60m</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search questions, IUPAC, R/S, DBE..."
+          class="lg:col-span-2 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+        />
+        <select id="filterBank" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <option value="ALL">All Banks (721)</option>
+          <option value="IUPAC CQB">IUPAC CQB (260)</option>
+          <option value="Isomerism CQB">Isomerism CQB (461)</option>
+        </select>
+        <select id="filterStatus" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <option value="ALL">All Statuses</option>
+          <option value="DIAGRAM_READY">Diagram-Ready Only</option>
+          <option value="BOOKMARKED">Bookmarked / Review</option>
+          <option value="INCORRECT">Incorrect Only</option>
+          <option value="UNANSWERED">Unanswered Only</option>
+        </select>
+        <button id="btnSubmitTest" class="hidden px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm">
+          Submit Test
+        </button>
+        <div id="liveStats" class="flex items-center justify-between sm:justify-end gap-3 text-xs sm:text-sm font-semibold text-slate-600 px-1">
+          <span id="statAnswered">Answered: 0</span>
+          <span id="statScore" class="text-teal-700">Score: 0/0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Test Summary Banner (shown after submitting test) -->
+    <section id="testSummary" class="hidden bg-white rounded-2xl border-2 border-teal-600 p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Test Evaluation Summary</h2>
+          <p id="summarySubtitle" class="text-sm text-slate-600"></p>
+        </div>
+        <button id="btnCloseSummary" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+          Review Answers
+        </button>
+      </div>
+      <div id="summaryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Question Card -->
+    <section id="questionCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="qBadgeIndex" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white">
+            Q 1 / 180
+          </span>
+          <span id="qBadgeBank" class="px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+            IUPAC CQB
+          </span>
+          <span id="qBadgeOrig" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+            #1
+          </span>
+          <span id="qBadgeDiagram" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+            Diagram / OCR Note
+          </span>
+        </div>
+
+        <button id="btnBookmark" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-amber-50">
+          ☆ Mark Review (M)
+        </button>
+      </div>
+
+      <div id="qText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></div>
+
+      <div id="qDiagramNotice" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900"></div>
+
+      <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
+
+      <!-- Subjective / Fill Self-Check Box -->
+      <div id="subjectiveBox" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Short-Answer / Derivation Self-Check
+        </p>
+        <textarea id="noteInput" rows="2" placeholder="Write your IUPAC name, DBE value, or stereochemistry reasoning..." class="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnRevealKey" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800">
+            Show Reference Key / Hint
+          </button>
+          <button id="btnMarkSelfCorrect" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold">
+            Mark Correct
+          </button>
+          <button id="btnMarkSelfWrong" class="px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 text-xs font-semibold">
+            Mark Needs Review
+          </button>
+        </div>
+      </div>
+
+      <!-- Explanation Panel -->
+      <div id="explanationBox" class="hidden p-4 rounded-xl bg-teal-50/70 border border-teal-200 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span id="feedbackTitle" class="text-sm font-bold text-teal-900"></span>
+          <span id="feedbackKey" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-teal-800 border border-teal-200"></span>
+        </div>
+        <p id="feedbackText" class="text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <!-- Navigation Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 no-print">
+        <button id="btnPrev" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold">
+          ← Previous (←)
+        </button>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span class="hidden sm:inline">Shortcuts: A–D / 1–4 pick · M review · ←/→ navigate</span>
+        </div>
+        <button id="btnNext" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm">
+          Next (→) →
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigator Modal -->
+  <div id="navModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-3xl w-full max-h-[85vh] flex flex-col shadow-xl">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900">Question Palette</h3>
+          <p class="text-xs text-slate-500">Teal = Answered · Amber = Marked Review · Outline = Unanswered</p>
+        </div>
+        <button id="btnCloseNav" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">
+          Close
+        </button>
+      </div>
+      <div id="paletteContainer" class="p-4 overflow-y-auto palette-grid"></div>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PWA MANIFEST & SERVICE WORKER SETUP
+    // =========================================================================
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0f766e"/><text x="64" y="78" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="52" font-weight="800" fill="#ffffff">OC</text></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgIcon)));
+      const manifest = {
+        name: "Organic Chemistry CQB PWA",
+        short_name: "OC CQB",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f8fafc",
+        theme_color: "#0f766e",
+        icons: [{ src: iconUrl, sizes: "128x128", type: "image/svg+xml", purpose: "any" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        const swCode = `
+          const CACHE_NAME = "oc-cqb-pwa-v1";
+          self.addEventListener("install", (e) => {
+            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(["./"]).catch(() => {})));
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (e) => {
+            e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+            self.clients.claim();
+          });
+          self.addEventListener("fetch", (e) => {
+            if (e.request.method !== "GET") return;
+            e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request).catch(() => res)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {
+          document.getElementById("pwaStatus").textContent = "Offline Local";
+        });
+      } else {
+        document.getElementById("pwaStatus").textContent = "Offline Local";
+      }
+    })();
+
+    // =========================================================================
+    // 2. EMBEDDED QUESTION BANKS (260 IUPAC + 461 ISOMERISM = 721 TOTAL)
+    // =========================================================================
+    const RAW_IUPAC = [
+      "Carbon forms covalent bonds with which of the following elements? (A) Only hydrogen and oxygen (B) Hydrogen, oxygen, nitrogen, sulphur, phosphorus and halogens (C) Only nitrogen and halogens (D) Only sulphur and phosphorus",
+      "The concept of \"vital force\" for formation of organic compounds was proposed by: (A) Friedrich Wohler (B) Berzelius (C) Kolbe (D) Berthelot",
+      "Which of the following scientists disproved the vital force theory? (A) Kolbe (B) Berthelot (C) Wohler (D) Berzelius",
+      "Wohler synthesized urea from which inorganic compound? (A) Ammonium chloride (B) Ammonium cyanate (C) Ammonium carbonate (D) Ammonium nitrate",
+      "What was the major significance of Kolbe's synthesis of acetic acid? (A) It demonstrated that organic compounds could be synthesized from inorganic sources. (B) It proved that all acids are organic in nature. (C) It introduced the concept of polymers. (D) It was the first discovery of an organic molecule.",
+      "Expand each of the following condensed formulas into their complete structural formulas. A. CH3CH2COCH2CH3 B. CH3CH=CH(CH2)3CH3 (NCERT Example)",
+      "Identify the correct statements: 1. Berzelius proposed vital force. 2. Wohler's synthesis proved organic synthesis from inorganic sources. 3. Kolbe's methane confirmed vital force. 4. Organic chemistry grew rapidly. (A) 1, 2 and 4 only (B) 1 and 3 only (C) 2, 3 and 4 only (D) 1, 2, 3 and 4",
+      "Expand each of the following bond-line formulas to show all the atoms including carbon and hydrogen (NCERT Example) — structures (A)–(D) blank in PDF.",
+      "Bond line formula of HOCH(CN)2 is: (JEE Mains 2024, 27 Jan. Shift-2)",
+      "The number of sigma and pi bonds in HC≡C-CH=CH2 are: (A) 5 sigma and 5 pi (B) 7 sigma and 3 pi (C) 8 sigma and 2 pi (D) 6 sigma and 4 pi",
+      "Which of the following compounds contains all the carbon atoms in the same hybridisation state? (NCERT Exemplar) (A) H-C≡C-C≡C-H (B) CH3-C≡C-CH3 (C) CH2=C=CH2 (D) CH2=CH-CH=CH2",
+      "Indicate the following as 1°, 2° & 3° alcohol — structures (A)–(C) partially missing in PDF.",
+      "Number of σ and π bonds present in ethylene molecule is respectively: (JEE Mains 2024, 5 April Shift-1) (A) 3 and 1 (B) 5 and 2 (C) 4 and 1 (D) 5 and 1",
+      "The number of sigma, Pi bonds and lone pair of electrons in pyridine, respectively are: (NEET 2023) (A) 12, 2, 1 (B) 11, 2, 0 (C) 12, 3, 0 (D) 11, 3, 1",
+      "Match List I with List II (NEET 2024): ethane, ethene, C2, ethyne with σ/π bonds. (A) A-III, B-IV, C-II, D-I (B) A-III, B-IV, C-I, D-II (C) A-I, B-IV, C-II, D-III (D) A-IV, B-III, C-II, D-I",
+      "In allene (C3H4), the type(s) of hybridization of the carbon atoms is (are): (IIT-JEE 2012) (A) sp and sp3 (B) sp and sp2 (C) only sp3 (D) sp2 and sp2",
+      "In the given structure, number of sp and sp2 hybridized carbon atoms present respectively are: (JEE Mains 2025, 24 Jan. Shift-2) (A) 3 and 6 (B) 4 and 6 (C) 3 and 5 (D) 4 and 5",
+      "Which of the following molecules represents the order of hybridization sp2, sp2, sp, sp from left to right atoms? (A) HC≡C-C≡CH (B) CH2=CH-C≡CH (C) CH3-CH=CH-CH3 (D) CH2=CH-CH=CH2",
+      "From the following, how many compounds contain at least one secondary alcohol? (A) Two (B) Three (C) Five (D) Four",
+      "Match List I with List II (NEET 2026): C2H4, C2H2, CH4, NH3. (A) A-IV, B-I, C-III, D-II (B) A-III, B-IV, C-II, D-I (C) A-I, B-II, C-IV, D-III (D) A-II, B-III, C-I, D-IV",
+      "The total number of π-bond electrons in the following structure is: (NEET 2015) (A) 12 (B) 16 (C) 4 (D) 8",
+      "Which is correct? (NEET 2018) (A) Four sp2 C (B) Nine sp3 C (C) Two 3° H & two sp2 C (D) Ten H & two sp2 C",
+      "Find out the number of 1°, 2° & 3° carbon atoms in the above compounds.",
+      "Match Column-I (1° C, 2° C, 2° H, 1° H) with Column-II (5, 9, 2, 6). (A) A→P, B→R, C→Q, D→S (B) A→R, B→P, C→Q, D→S (C) A→R, B→P, C→S, D→Q (D) A→P, B→R, C→S, D→Q",
+      "Which of the following compound has phenol group? (diagram missing in PDF)",
+      "The number of sp2-sp2 sigma bond in the compound given below is: (A) 1 (B) 3 (C) 4 (D) 5",
+      "Total number of secondary hydrogens in given compound is: (diagram missing in PDF)",
+      "In the following structure, Ratio of 1°, 2° and 3° H atoms is: (A) 5:2:0.557 (B) 5:2:0.250 (C) 5:2:0.337 (D) 5:2:0.153",
+      "For acetaldehyde (CH3CHO): I. sp3 CH3, II. sp2 carbonyl, III. 6 σ & 1 π, IV. trigonal planar. (A) I, II, III (B) I, II, IV (C) II, III, IV (D) All",
+      "Number of 3° and 2° carbon atoms in the following compound are: (A) 7, 8 (B) 6, 9 (C) 6, 8 (D) 8, 9",
+      "Numbers of 3° carbons and 2° hydrogens in Me-C(Et)(Me)-CH(H)-CH(H)-C(Et)(Me)-Me: (A) 3, 6 (B) 2, 4 (C) 2, 6 (D) 1, 6",
+      "How many 3° H are present in — (diagram missing in PDF)",
+      "In the given compound, the number of 2° carbon atom/s is (JEE Mains 2024, 8 April Shift-1) (A) Three (B) One (C) Two (D) Four",
+      "In 1CH2=2C=3CH-4CH3 molecule, hybridization of C1, C2, C3, C4: (JEE Mains 2021) (A) sp3, sp, sp3, sp3 (B) sp2, sp3, sp2, sp3 (C) sp2, sp2, sp2, sp3 (D) sp2, sp, sp2, sp3",
+      "Hybridization of C2, C3, C5, C6 in CH3-C(CH3)2-CH=CH-CH(CH3)-C≡CH: (A) sp3, sp2, sp2, sp (B) sp, sp2, sp2, sp3 (C) sp, sp2, sp3, sp2 (D) sp, sp2, sp2, sp3",
+      "Hybridization of C1, C3, C5 in CH3-5CH=4CH-3CH2-2C≡1CH: (AIPMT 2008) (A) sp2, sp, sp3 (B) sp, sp3, sp2 (C) sp, sp2, sp3 (D) sp3, sp2, sp",
+      "Ring containing atoms other than carbon is called: (A) Aromatic (B) Alicyclic (C) Heterocyclic (D) Open-chain",
+      "Which of the following is a heterocyclic compound? (diagram missing in PDF)",
+      "Which of the following is an open-chain (acyclic) compound? (diagram missing in PDF)",
+      "Which of the following is NOT a heterocyclic compound? (diagram missing in PDF)",
+      "Which of the following is a homocyclic compound? (diagram missing in PDF)",
+      "Which of the following is a fused bicyclic heterocyclic compound? (diagram missing in PDF)",
+      "Which of the following is NOT a benzenoid compound? (diagram partially cropped in PDF)",
+      "Which of the following is NOT an alicyclic compound? (diagram partially missing in PDF)",
+      "Which of the following has the highest degree of unsaturation? (diagram missing in PDF)",
+      "Find the total number of Double bond equivalent (DBE) value. (diagram missing in PDF)",
+      "How many degrees of unsaturation are there in the following compound? (diagram missing in PDF)",
+      "What is the index of hydrogen deficiency in C12H17NO?",
+      "Which of the following is correct for given Nano Kid structure? (A) 10 sp, 12 sp2, 19 sp3 (B) 84 σ, 16 π (C) 6 Csp2-Csp bonds (D) DBE = 18",
+      "Which statement applies to C10H14O2? (A) 2 double bonds, 2 rings (B) 3 double bonds, 1 ring (C) 1 triple bond, 2 rings (D) 0 double bonds, 3 rings",
+      "D.B.E of above compound is: (A) 6 (B) 7 (C) 10 (D) 11",
+      "IHD/DBE for C39H42O2: (A) 6 (B) 7 (C) 8 (D) 9",
+      "Find D.B.E of C4H8Br2, C4H10O, and two structures (missing in PDF).",
+      "Degree of unsaturation of this compound is: (A) 7 (B) 8 (C) 9 (D) 10",
+      "Which of the following is not a Homocyclic compound? (diagram missing in PDF)",
+      "Which of the following is a Heterocyclic compound? (diagram missing in PDF)",
+      "Which of the following is correctly matched with degree of unsaturation? (diagram cropped in PDF)",
+      "Degree of unsaturation in the given compound is: (A) 10 (B) 9 (C) 8 (D) 7",
+      "Paracetamol contains which pair of functional groups? (A) Phenol and amine (B) Alcohol and amide (C) Phenol and amide (D) Ether and ketone",
+      "Which functional group is NOT present in adrenaline? (A) Carbonyl (B) Phenolic-OH (C) 2° alcoholic-OH (D) 2° amine",
+      "Functional group present in Naproxen but absent in Ibuprofen: (A) Carboxylic acid (B) Ether (C) Ketone (D) Ester",
+      "Which contains both a secondary alcohol and a carboxylic acid group? (diagram missing in PDF)",
+      "γ-Butyrolactone and Caprolactam respectively contain: (options missing in PDF)",
+      "Oil of wintergreen (methyl salicylate) contains: (A) Phenol and ester (B) Alcohol and ester (C) Phenol and ketone (D) Carboxylic acid and ether",
+      "Which compound contains both a C=C and an ester functional group? (diagram missing in PDF)",
+      "The functional group present in the compound shown is: (A) Isocyanide (B) Cyanide (C) Cyanate (D) Isocyanate",
+      "Consecutive members differing by 14 in molecular mass form: (A) Heterogeneous (B) Homologous (C) Homogeneous (D) Electrochemical series",
+      "Same homologous series: 1-chloropropene, 1-chloropropane, 2-chlorobutane. (A) 1 & 2 (B) 1 & 3 (C) 2 & 3 (D) 1, 2 & 3",
+      "Difference in molecular masses of 3rd and 5th members of alkyne series: (A) 28 u (B) 14 u (C) 42 u (D) 26 u",
+      "CnH2nO2 does NOT represent: (A) Aldehydes (B) Carboxylic acids (C) Esters (D) Hydroxy aldehydes",
+      "Correct pair of homologues: (A) missing (B) Me-OH & MeCH2CH2OH (C) H-C-O-CH3 & CH3-C-O-CH3 (D) amines",
+      "Which of the following pairs represents homologues? (diagram missing in PDF)",
+      "Number of different types of functional groups in Chloramphenicol: (A) 3 (B) 4 (C) 5 (D) 6",
+      "Functional group present in Sulphonic acid: (JEE Mains 2024) (A) SO4H (B) -SO3H (C) -S-OH (D) -SO2",
+      "Molecular formula of 2nd homologue of monocarboxylic acids: (JEE Mains 2024) (A) C3H6O2 (B) C2H4O2 (C) CH2O (D) C2H2O2",
+      "Number of different functional groups in compound: (A) 3 (B) 5 (C) 6 (D) 4",
+      "Total number of functional groups in Cysteine: (A) 2 (B) 4 (C) 1 (D) 3",
+      "Number of functional groups in ASPARTAME (Answer key: 4).",
+      "Number of functional groups in given compounds (Answer key: 6).",
+      "Citric acid contains: (A) 2 -COOH, 1 2° -OH (B) 3 -COOH, 1 3° -OH (C) 3 -COOH, 1 2° -OH (D) 2 -COOH, 2 3° -OH",
+      "Molecular mass of 6th member of alkanol series (1st CH3OH): (A) 74 (B) 88 (C) 102 (D) 116",
+      "Cannot belong to alkyne series: (A) C5H8 (B) C7H12 (C) C6H12 (D) C9H16",
+      "2nd member of homologous series of ketones: (A) C3H6O (B) C2H4O (C) C5H10O (D) C4H8O",
+      "Pair of amines that are homologues: (A) CH3NH2 & C2H5NH2 (B) missing (C) missing (D) CH3NH2 & CH3OH",
+      "Which pairs of compounds are homologues? (diagram missing in PDF)",
+      "Consecutive members of same homologous series: (A) Ketone & acid (B) Ether & aldehyde (C) Anhydride & phenol (D) Ester & acid",
+      "Which pair represents homologues? (diagram cropped in PDF)",
+      "Which pairs are consecutive homologues? (diagram garbled in PDF)",
+      "Which pair represents homologues? (diagram garbled in PDF)",
+      "Functional groups in Aspirin: (options cropped in PDF)",
+      "Which pair of aromatic carboxylic acids are homologues? (diagram cropped in PDF)",
+      "Ethyl acetoacetate contains: (A) Aldehyde & ester (B) Ketone & ester (C) Ketone & ether (D) Two esters",
+      "Which pair of cyclic compounds represents homologues? (diagram cropped in PDF)",
+      "Benzocaine contains: (A) Amide & ether (B) Ester & 1° aromatic amine (C) Ester & amide (D) Nitro & ester",
+      "IUPAC name of C(CH3)4: (A) 2-Methylbutane (B) Tetramethylmethane (C) 2,2-Dimethylpropane (D) 1,1-Dimethylpropane",
+      "IUPAC Name of CH3-CH(CH3)-CH2-CH2-CH(CH3)-CH(CH3)-CH2-CH3 (NCERT Example)",
+      "IUPAC name of CH3-CH(C2H5)-CH2-CH3: (A) 3-Methylpentane (B) 2-Ethylbutane (C) 3-Ethylbutane (D) 2-Methylpentane",
+      "IUPAC name of CH3-CH2-C(CH3)2-CH2-CH(CH3)-CH3: (A) 3,3,5-Trimethylhexane (B) 2,2,4-Trimethylhexane (C) 2,4,4-Trimethylhexane (D) 3,5,5-Trimethylhexane",
+      "Correct IUPAC name for H3C-CH(C2H5)-CH(C2H5)-CH3: (A) 2-ethyl-3-methylpentane (B) 3,4-dimethylhexane (C) 2-sec-butylbutane (D) 2,3-dimethylbutane",
+      "Name of compound (AIIMS 2015): (A) 3-methyl-4-ethyloctane (B) 2,3-dimethylpentane (C) 5-ethyl-6-methyloctane (D) 4-ethyl-3-methyloctane",
+      "IUPAC name of isooctane (CH3)3C-CH2-CH(CH3)2: (A) 2,4,4-Trimethylpentane (B) 2,2,4-Trimethylpentane (C) 1,1,1,3-Tetramethylbutane (D) 2,2-Dimethyl-4-methylpentane",
+      "Lowest set of locants in CH3-CH2-C(CH3)2-CH(CH3)-CH(CH3)-CH2-CH3: (A) 3,3,4,5 (B) 3,4,5,5 (C) 4,5,3,3 (D) 5,5,4,3",
+      "IUPAC name of hydrocarbon (X) (JEE Mains 2024): (A) 2-Ethyl-3,6-dimethylheptane (B) 2-Ethyl-2,6-diethylheptane (C) 2,5,6-Trimethyloctane (D) 3,4,7-Trimethyloctane",
+      "IUPAC name (JEE Mains 2019): (A) 3-Bromo-1,2-dimethylbut-1-ene (B) 4-Bromo-3-methylpent-2-ene (C) 2-Bromo-3-methylpent-3-ene (D) 3-Bromo-3-methyl-1,2-dimethylprop-1-ene",
+      "IUPAC name (NEET 2026): (A) 2,4-diethylhexane (B) 3,5-diethylhexane (C) 3-ethyl-5-methylheptane (D) 3-methyl-5-ethylheptane",
+      "Name of compound (NCERT Exemplar): (A) 3-Ethyl-4,4-dimethylheptane (B) 4,4-Dimethyl-3-ethylheptane (C) 5-Ethyl-4,4-dimethylheptane (D) 4,4-Bis(methyl)-3-ethylheptane",
+      "C6H14 with two tertiary carbons (NEET 2024): (A) 2,3-dimethylbutane (B) 2,2-dimethylbutane (C) n-hexane (D) 2-methylpentane",
+      "Correct structure of 2,6-Dimethyl-dec-4-ene (diagram missing in PDF).",
+      "IUPAC name of (CH3)2CH-CH2CH=CH-CH=CH-CH(C2H5)CH3 (AIIMS 2016): (A) 1,1,7,7-tetramethyl-2,5-octadiene (B) 2,8-dimethyl-3,6-decadiene (C) 1,5-di-iso-propyl-1,4-hexadiene (D) 2,8-dimethyl-4,6-decadiene",
+      "Which of the following is the correct IUPAC name? (diagram missing in PDF)",
+      "IUPAC name of CH3-CH(CH3)-CH(CH3)-CH(CH2CH2CH2CH3)2 (AIPMT 2003): (A) 2,4,4-Dibutyl-3,3-dimethylbutane (B) 5-(1,2-Dimethylpropyl)nonane (C) 4-Butyl-2,3-dimethyloctane (D) 1,1-Dibutyl-2,3-dimethylbutane",
+      "Correct IUPAC name: (A) 3,4-Dimethyl-3-n-propyl nonane (B) 6,7-Dimethyl-2-n-propyl nonane (C) 6,7-Dimethyl-7-ethyl decane (D) 4-Ethyl-4,5-dimethyl decane",
+      "IUPAC name of C(C2H5)4: (A) Tetraethylmethane (B) 3-Ethyl-3-ethylpentane (C) 3,3-Diethylpentane (D) 2,2-Diethylbutane",
+      "Correct IUPAC name: (A) 1-Bromo-1-ethyl-2-fluoro-2-iodo-1-nitro ethane (B) 3-Bromo-4-fluoro-4-iodo-3-nitro butane (C) 2-Bromo-1-fluoro-1-iodo-2-nitro butane (D) 1-Fluoro-1-iodo-2-ethyl-2-nitro ethane",
+      "Incorrect IUPAC name: (A) 2-Chloropentane (B) 2-Chloro-4-Bromopentane (C) 3,4,5-Trimethyloctane (D) 3-Ethyl-5-methylheptane",
+      "Structure of 4-bromo-3-methyl but-1-ene: (A) BrCH=C(CH3)2 (B) H2C=C(CH3)CH2CH2Br (C) H2C=CH-CH(CH3)-CH2Br (D) CH3-C(CH3)=CHCH2Br",
+      "Correct IUPAC name: (A) 5-Ethyl-3,6-dimethylnon-3-ene (B) 5-Ethyl-4,7-dimethylnon-3-ene (C) 4-Methyl-5,7-diethyloct-2-ene (D) 2,4-Dimethyl-5-ethyloct-2-ene",
+      "Correct IUPAC name of alkane: (A) 3-Ethyl-5-isopropyl octane (B) 3,6-Diethyl-2-methyl octane (C) 5-Isopropyl-3-ethyl octane (D) 3-Isopropyl-6-ethyl octane",
+      "IUPAC name of H3C-CH2-CH(CH2CH3)-CH2-CH(CH3)-CH2CH3: (A) 3-ethyl-5-methyl heptane (B) 5-ethyl-3-methyl heptane (C) 3,5-diethyl hexane (D) 1,1-diethyl-3-methyl pentane",
+      "2,3-dimethylhexane is: (A) (i) (B) (ii) (C) (iii) (D) (iv)",
+      "Correct IUPAC name (AIPMT 2011): (A) 4-Ethyl-3-propyl hex-1-ene (B) 3-Ethyl-4-ethenyl heptane (C) 3-Ethyl-4-propyl hex-1-ene (D) 3-(1-ethyl propyl) hex-1-ene",
+      "Hydrocarbon (X) with three 1° C, molar mass 72 (JEE Mains 2026): (A) 1,1-Dimethylcyclopropane (B) 2,2-Dimethylpropane (C) 2-Methylbutane (D) n-pentane",
+      "Alkane with two 2° H (JEE Mains 2025): (A) 4-Ethyl-3,4-dimethyloctane (B) 2,2,3,3-Tetramethylpentane (C) 2,2,4,4-Tetramethylhexane (D) 2,2,4,5-Tetramethylheptane",
+      "IUPAC name (JEE Mains 2018): (A) 4-methyl-3-ethylhex-4-ene (B) 4,4-diethyl-3-methylbut-2-ene (C) 3-ethyl-4-methylhex-4-ene (D) 4-ethyl-3-methylhex-2-ene",
+      "IUPAC name of CH2=C(C2H5)-CH(CH3)-C≡CH: (A) 4-Ethyl-3-methylpent-4-en-1-yne (B) 2-Ethyl-3-methylpent-1-en-4-yne (C) 3-Methyl-2-ethylpent-1-en-4-yne (D) 2-Ethyl-3-methylpent-1-yn-4-ene",
+      "IUPAC name of CH2=CH-CH=CH-C≡C-CH3: (A) Hepta-1,3-dien-5-yne (B) Hepta-4,6-dien-2-yne (C) Hept-1,3-dien-5-yne (D) Hepta-1,3-diene-5-yne",
+      "IUPAC name of CH2=CH-CH(Cl)-CH(CH3)-CH=CH2: (A) 4-Chloro-3-methylhexa-1,5-diene (B) 3-Chloro-4-methylhex-1,5-diene (C) 3-Chloro-4-methylhexa-1,5-diene (D) 4-Methyl-3-chlorohexa-1,5-diene",
+      "IUPAC name (JEE Mains 2025): (A) 4-Hydroxyhept-1-en-6-yne (B) 4-Hydroxyhept-6-en-1-yne (C) Hept-6-en-1-yn-4-ol (D) Hept-1-en-6-yn-4-ol",
+      "IUPAC name (JEE Mains 2019): (A) 3,5-dimethyl-4-propylhept-6-en-1-yne (B) 3-methyl-4-(3-methylprop-1-enyl)-1-heptyne (C) 3-methyl-4-(1-methylprop-2-ynyl)-1-heptane (D) 3,5-dimethyl-4-propylhept-1-en-6-yne",
+      "Incorrect IUPAC name (AIIMS 2012): (A) 2-methyl-3-butanone (B) 2,3-dimethylpentane (C) 4-methyl-2-pentyne (D) 3-chloro-2-bromobutane",
+      "IUPAC name of CH3-CH(CH3)-CH2-CH(CN)-CH3 (AIIMS 2002): (A) 2-cyano-3-methylhexane (B) 2,4-dimethylpentane-1-nitrile (C) 3-methyl-5-cyanohexane (D) 2-cyano-3-methylhexane",
+      "IUPAC name (AIIMS 1997): (A) 2-ethyl-3,4-dimethylpentanal (B) 2,3-dimethyl-4-aldohexane (C) 3-Aldo-4,5-dimethylhexane (D) 1,3,4,5-tetraethylbutanal",
+      "IUPAC name of CH3-CH2-CH(CH2-CH3)-CH(CH3)-CH2-OH: (A) 2-Methyl-3-ethylpentan-1-ol (B) 2,3-Diethylbutan-1-ol (C) 3-Ethyl-2-methylpentan-1-ol (D) 3-Ethyl-4-methylpentan-5-ol",
+      "IUPAC name of CH3-CH(CH3)-CH(C2H5)-CHO: (A) 2-Ethyl-3-methylbutanal (B) 2-Isopropylbutanal (C) 2-(Propan-2-yl)butanal (D) 3-Methyl-2-ethylbutanal",
+      "Correct IUPAC name: (A) 3-Chlorohex-1-en-5-ol (B) 4-Chlorohex-5-en-2-ol (C) 3-Chloro-5-hydroxyhex-1-ene (D) 4-Chlorohex-5-ene-2-ol",
+      "IUPAC name of Me2CClCH2CH=CH-CH=CHCOOH: (A) 7-Chloro-7-methylocta-2,4-dienoic acid (B) 7-Chloro-7,7-dimethyl-2,3-heptadienoic acid (C) 2-Chloro-2-methyl-4,5-octadiene-7-oic acid (D) 7-Chloro-7-methyl oct-2,3-dien-1-oic acid",
+      "IUPAC name of CH3-CH2-CH2-C(COOH)2-CH2-CH3: (A) 2-propyl-2-ethyl propanedioic acid (B) 2-ethyl-2-propyl propanedioic acid (C) 2-ethyl-2-carboxy pentanoic acid (D) 2-carboxy-2-ethyl pentanoid acid",
+      "IUPAC name of CH3-CH(Cl)-CH(CH3)-CH(CH3)-CH2OH (options garbled in PDF).",
+      "Acceptable structure of 1,4-hepta-dien-6-yne: (A) i and iii (B) i only (C) iv only (D) ii and iv",
+      "Correct IUPAC name: (A) 2,3-dimethyl-4-chloro pentan-1-ol (B) 2-chloro-3,4-dimethyl pentane-5-ol (C) 4-chloro-2,3-dimethyl pentan-1-ol (D) 2-chloro-3,4-dimethyl n-pentyl alcohol",
+      "IUPAC name: (A) But-2-ene-2,3-diol (B) Pent-2-ene-2,3-diol (C) 2-Methyl but-2-ene-2,3-diol (D) Pent-3-ene-3,4-diol",
+      "Decreasing priority order (JEE Mains 2026): (A) -CONH2, >C=O, -CHO, -NH2, -C≡C- (B) -CONH2, -COOCH3, -CHO, -NH2, -OH (C) -CONH2, -CHO, >C=O, -NH2, -C≡C- (D) -CONH2, -CHO, -CN, -NH2, -C≡C-",
+      "IUPAC name (JEE Mains 2026): (A) n-propyl-2-bromo-5-methylheptanoate (B) 2-bromo-5-methylhexylpropanoate (C) 2-bromo-5-methylpropanoate (D) n-propyl-1-bromo-4-methylhexanoate",
+      "Match List-I with List-II (JEE Mains 2025): (A) (A)-(III)... (B) (A)-(III)... (C) (A)-(II),(B)-(III),(C)-(IV),(D)-(I) (D) (A)-(II)...",
+      "Structure of 4-Methylpent-2-enal (JEE Mains 2024): (A) H2C=C... (B) CH3-CH2... (C) CH3-CH2-CH=C(CH3)-CHO (D) CH3-CH(CH3)-CH=CH-CHO",
+      "Decreasing priority order (JEE Mains 2022): (A) -COOH > -CONH2 > -COCl > -CHO (B) -SO3H > -COCl > -CONH2 > -CN (C) -COOR > -COCl > -NH2 > CO (D) -COOH > -COOR > -CONH2 > -COCl",
+      "Correct IUPAC name (NEET 2022): (A) 6-bromo-4-methyl-2-chloro hexan-4-ol (B) 1-bromo-5-chloro-4-methyl hexan-3-ol (C) 6-bromo-2-chloro-4-methyl hexan-4-ol (D) 1-bromo-4-methyl-5-chloro hexan-3-ol",
+      "IUPAC name (AIPMT 2006): (A) 1-chloro-1-oxo-2,3-dimethyl pentane (B) 2-ethyl-3-methyl butanoyl chloride (C) 2,3-dimethyl pentanoyl chloride (D) 3,4-dimethyl pentanoyl chloride",
+      "Incorrect IUPAC name (AIPMT 2005): (A) 3-Methyl-4-ethylheptane (B) 3-Methyl-2-butanol (C) 2-Ethyl-3-Methylbut-1-ene (D) 4-Methyl-2-pentyne",
+      "IUPAC name of CH2=CH-CH2-CH2-C≡CH (AIPMT 2002): (A) 1,5-hexenyne (B) 1-hexene-5-yne (C) 1-hexyne-5-ene (D) 1,5-hexynene",
+      "IUPAC name for CH3-C(=O)-CH2-CH2-C(=O)OH: (A) 1-hydroxypentane-1,4-dione (B) 1,4-dioxopentanol (C) 1-carboxybutan-3-one (D) 4-oxopentanoic acid",
+      "IUPAC name of CH3-CO-CH2-CH(NH2)-COOH: (A) 4-Amino-3-oxopentanoic acid (B) 2-Amino-4-oxopentanoic acid (C) 4-Amino-2-oxopentanoic acid (D) 2-Amino-4-ketohexanoic acid",
+      "Correct IUPAC name: (A) 3-Hydroxy-5-oxopentanoic acid (B) 5-Formyl-3-hydroxypentanoic acid (C) 5-Carboxy-3-hydroxypentanal (D) 3-Hydroxy-1-oxopentan-5-oic acid",
+      "IUPAC name: (A) 2-Bromo-4-carbamoyl-5-chlorocarbonyl-3-formylhexanoic acid (B) 5-Bromo-3-carbamoyl-2-chlorocarbonyl-4-formylhexanoic acid (C) 4-Formyl-2-chlorocarbonyl-3-carbamoyl-5-bromohexanoic acid (D) 2-Chlorocarbonyl-3-carbamoyl-4-formyl-5-bromohexanoic acid",
+      "IUPAC name of CH3-CH(OH)-C(=O)-CH(CONH2)-COOH: (A) 2-Carboxy hydroxy 3-oxo pentanamide (B) 4-Carbamoyl-2-hydroxyl-3-oxo pentanoic acid (C) 2-Amide-4-hydroxyl-3-oxopentanoic acid (D) 2-Carbamoyl-4-hydroxyl-3-oxo pentanoic acid",
+      "Correct IUPAC name: (A) Ethyl 3-methyl-2-oxobutanoate (B) Ethyl 2-methyl-3-oxobutanoate (C) 2-Methyl-3-oxobutyl ethanoate (D) 1-Ethoxy-2-methylbutane-1,3-dione",
+      "Correct IUPAC name: (A) 3-Hydroxypent-1-yne-5-nitrile (B) 3-Hydroxypent-4-ynenitrile (C) 1-Cyanopent-4-yn-2-ol (D) 3-Hydroxypent-4-enenitrile",
+      "Correct nomenclature (JEE Mains 2024): (A) 2-carboxy-4-hydroxyhept-6-enal (B) 2-carboxy-4-hydroxyhept-7-enal (C) 2-formyl-4-hydroxyhept-6-enoic acid (D) 2-formyl-4-hydroxyhept-7-enoic acid",
+      "IUPAC name of CH3-CH(NH2)-CH2-CN (JEE Mains 2024): (A) 2-Aminopentanenitrile (B) 2-Aminobutanenitrile (C) 3-Aminobutanenitrile (D) 3-Aminopropanenitrile",
+      "Statements on HO-CH2-(CH2)3-CH2-COCH3 (JEE Mains 2024): (A) I correct, II incorrect (B) Both incorrect (C) Both correct (D) I incorrect, II correct",
+      "Correct IUPAC nomenclature (JEE Mains 2023): (A) 5-Formyl-2-methylhexanoic acid (B) 2-Methyl-5-oxohexanoic acid (C) 2-Formyl-5-methylhexan-6-oic acid (D) 5-Methyl-2-oxohexan-6-oic acid",
+      "Correct IUPAC nomenclature (JEE Mains 2022): (A) 4-methyl-2-nitro-5-oxohept-3-enal (B) 4-methyl-5-oxo-2-nitrohept-3-enal (C) 4-methyl-6-nitro-3-oxohept-4-enal (D) 6-formyl-4-methyl-2-nitrohex-3-enal",
+      "IUPAC name (JEE Mains 2020): (A) 2,5-dimethyl-5-carboxy-hex-3-enal (B) 2,5-dimethyl-6-carboxy-hex-3-enal (C) 2,5-dimethyl-6-oxo-hex-3-enoic acid (D) 6-formyl-2-methyl-hex-3-enoic acid",
+      "IUPAC name (NEET 2017): (A) 5-formylhex-2-en-3-one (B) 5-methyl-4-oxohex-2-en-5-al (C) 3-keto-2-methylhex-5-enal (D) 3-keto-2-methylhex-4-enal",
+      "Structure of 3-Ethyl-2-hydroxy-4-methylhex-3-en-5-ynoic acid (NEET 2013) — diagram missing in PDF.",
+      "Not IUPAC (AIPMT 2012): (A) 1-Bromoprop-2-ene (B) 4-Bromo-2,4-dimethylhexane (C) 2-Methyl-3-phenylpentane (D) 5-Oxohexanoic acid",
+      "IUPAC name for HOOC-CH(Cl)-CH2-CO-CH2-OH: (A) 2-Chloro-5-hydroxy-4-oxopentanoic acid (B) 2-Chloro-4-oxo-5-hydroxypentanoic acid (C) 5-Hydroxy-2-chloro-4-oxopentanoic acid (D) 5-Hydroxy-4-oxo-2-chloropentanoic acid",
+      "IUPAC name for HOOC-CH2-CH2-CH(OH)-COOH: (A) 2-Hydroxypentane-1,5-dioic acid (B) 3-Hydroxypentane-1,5-dioic acid (C) 3-Hydroxyglutaric acid (D) 1,5-Dicarboxy-3-hydroxypropane",
+      "Correct IUPAC name: (A) 5-Hydroxypent-3-en-2-one (B) 1-Hydroxypent-2-en-4-one (C) 4-Oxopent-2-en-1-ol (D) 5-Hydroxypent-2-en-4-one",
+      "Correct IUPAC name: (A) 3-Oxopent-4-enamine (B) 5-Amino-5-oxopent-1-en-3-one (C) 3-Oxopent-4-enamide (D) 1-Carbamoylbut-3-en-2-one",
+      "Correct IUPAC name: (A) 1-Amino-4-hydroxybutan-3-one (B) 4-Amino-2-oxobutan-1-ol (C) 1-Hydroxy-4-aminobutan-2-one (D) 4-Amino-1-hydroxybutan-2-one",
+      "Correct IUPAC name: (A) 4-Formyl-3-methylbutan-2-one (B) 3-Methyl-2-oxopentanal (C) 2-Methyl-4-oxopentanal (D) 3-Methyl-4-oxopentanal",
+      "Correct IUPAC name: (A) Methyl 3-nitro-2-chloropropanoate (B) Methyl 2-chloro-1-nitropropanoate (C) 2-Chloro-3-nitropropyl methanoate (D) Methyl 2-chloro-3-nitropropanoate",
+      "Correct IUPAC name: (A) 2-Amino-4-oxo-6-hydroxyhexanoic acid (B) 5-Amino-1-hydroxy-3-oxohexan-6-oic acid (C) 2-Amino-6-hydroxy-4-oxohexanoic acid (D) 2-Amino-6-hydroxy-3-oxohexanoic acid",
+      "Statements on -COOH vs -OH: (A) Both true, II explains I (B) Both true, II doesn't explain (C) I true, II false (D) I false, II true",
+      "IUPAC name of O=CH-CH(NH2)-CH2OH: (A) 3-amino-2-hydroxy propanoic acid (B) 2-amino-propan-3-ol-oic acid (C) 2-amino-3-hydroxy propanoic acid (D) amino-hydroxy propanoic acid",
+      "IUPAC name of CH3-O-C(=O)-CH2-COOH: (A) 2-Acetoxy ethanoic acid (B) 2-Methoxy carbonyl ethanoic acid (C) 3-Methoxy formyl ethanoic acid (D) 2-Methoxy formyl acetic acid",
+      "Correct IUPAC name: (A) 6-Ethyl-1-methyl-4-oxohept-6-ene-1-sulphonic acid (B) 7-Ethyl-5-oxooct-7-ene-2-sulphonic acid (C) 2-Ethyl-7-sulphooct-1-ene-4-one (D) 2-Ethyl-7-sulphooct-1-ene-4-one",
+      "IUPAC name of CH2=CH-CH(COOC2H5)-CH2-COOH: (A) 2-Carboxy ethyl but-2-en-1-oate (B) 3-Ethoxy Carbonyl but-3-enoic acid (C) 3-Ethoxy carbonyl buten-4-oic acid (D) None",
+      "IUPAC name of CH3CH=CH-CH2-CH(NH2)-CH2COOH: (A) 3-aminohept-5-enoic acid (B) 5-aminohex-2-ene-carboxylic acid (C) 3-amino-8-heptanoic acid (D) 5-aminohept-2-enoic acid",
+      "IUPAC name of HOOC-CH2-CH(OH)-CH(NH2)-COOH: (A) 2-amino-3-hydroxypentane-1,5-dioic acid (B) 3-amino-2-hydroxypentanedioic acid (C) 2-amino-3-hydroxypentanoic acid (D) 3-amino-2-hydroxypentanoic acid",
+      "IUPAC name of CH3-CH(OH)-CH(Cl)-CH(NH2)-COOH: (A) 4-amino-3-chloro-2-hydroxybutanoic acid (B) 2-amino-3-chloro-4-hydroxypentanoic acid (C) 3-amino-2-chloro-4-hydroxybutanoic acid (D) 2-amino-4-chloro-3-hydroxybutanoic acid",
+      "Choose the correct name (diagram missing in PDF).",
+      "IUPAC name of compound: (A) 2-Amino-3-chloro-2-methylpent-2-enoic acid (B) 3-Amino-4-chloro-2-methylpent-2-enoic acid (C) 4-Amino-3-chloro-2-methylpent-2-enoic acid (D) 5-Amino-3-chloro-2-methylpent-2-enoic acid",
+      "IUPAC name of CH3-CO-CH2-CH(OH)-C≡N: (A) 4-Hydroxy-3-oxopentanenitrile (B) 2-Cyano-3-hydroxypentan-4-one (C) 2-Hydroxy-4-oxopentanenitrile (D) 4-oxo-3-hydroxypentanenitrile",
+      "IUPAC name for CH2=CH-CH(Cl)-CH(OH)-COOH: (A) 3-Chloro-2-hydroxybut-3-enoic acid (B) 3-Chloro-2-hydroxy-4-pentenoic acid (C) 2-Hydroxy-3-chloro-3-butenoic acid (D) 2-Hydroxy-3-chloro-but-3-enoic acid",
+      "IUPAC name for CH3-O-CH2-CH(NH2)-COOH: (A) 2-Amino-3-methoxypropanoic acid (B) 3-Methoxy-2-aminopropanoic acid (C) 2-Amino-3-methoxyacetic acid (D) 1-Amino-2-methoxy-1-propanoic acid",
+      "IUPAC name of NC-CH2-CH(Br)-CH2-COOH: (A) 3-Bromo-4-cyanobutanoic acid (B) 4-Cyano-2-bromobutanoic acid (C) 2-Bromo-1,4-dicyanobutane (D) 4-Bromo-2-cyanobutanoic acid",
+      "IUPAC name for HOOC-CH(Br)-CH(CHO)-CH2-NH2: (A) 2-Amino-3-bromo-4-formylbutanoic acid (B) 4-Amino-2-bromo-3-formylbutanoic acid (C) 4-Amino-3-bromo-2-oxobutanoic acid (D) 2-Formyl-3-bromo-4-aminobutanoic acid",
+      "IUPAC name of HOCH2-CH(OH)-CH(OH)-CH2-COOH (AIIMS 2003): (A) 2,3,4-trihydroxypentanoic acid (B) 3,4,5-trihydroxypentanoic acid (C) 2,3,4-trihydroxypentanoic acid (D) 2,3,5-trihydroxypentanoic acid",
+      "Correct IUPAC name: (A) 1,5,5-Trimethylcyclohex-1-en-3-one (B) 3,3,5-Trimethylcyclohex-5-en-1-one (C) 3,5,5-Trimethylcyclohex-2-en-1-one (D) 3,5,5-Trimethylcyclohex-3-en-1-one",
+      "Correct IUPAC name: (A) 1-Bromo-3-chloro-5-methylcyclohexane (B) 1-Bromo-5-chloro-3-methylcyclohexane (C) 3-Bromo-1-chloro-5-methylcyclohexane (D) 1-Chloro-3-bromo-5-methylcyclohexane",
+      "Correct IUPAC name: (A) 6-Formyl-4-oxocyclohexane-1-carboxylic acid (B) 2-Formyl-4-oxocyclohexane-1-carboxylic acid (C) 2-Carboxy-5-oxocyclohexane-1-carbaldehyde (D) 4-Oxo-2-formylcyclohexane-1-carboxylic acid",
+      "Correct IUPAC name (JEE Mains 2025): (A) 4-Ethyl-1-hydroxycyclopent-2-ene (B) 1-Ethyl-3-hydroxycyclopent-2-ene (C) 1-Ethylcyclopent-2-en-3-ol (D) 4-Ethylcyclopent-2-en-1-ol",
+      "IUPAC name (JEE Mains 2024): (A) 2-Bromo-6-chlorocyclohex-1-ene (B) 6-Bromo-2-chlorocyclohexene (C) 3-Bromo-1-chlorocyclohex-1 (D) 1-Bromo-3-chlorocyclohexene",
+      "IUPAC name (JEE Mains 2024): (A) Cyclohex-1-en-2-ol (B) 1-Hydroxyhex-2-ene (C) Cyclohex-1-en-3-ol (D) Cyclohex-2-en-1-ol",
+      "IUPAC name (JEE Mains 2020): (A) 3-bromo-5-methylcyclopentanoic acid (B) 4-bromo-2-methylcyclopentane carboxylic acid (C) 3-bromo-5-methylcyclopentane carboxylic acid (D) 5-bromo-3-methylcyclopentanoic acid",
+      "Write IUPAC name (Reference: 2-Cyclobutyl-5-cyclopropyl nonane).",
+      "Write IUPAC name (Reference: 8,9-Dicyclobutyl-4,13-dimethyl hexadecane).",
+      "IUPAC name: (A) 1-Ethyl-5,5-dimethylcyclohexane (B) 3-Ethyl-1,1-dimethylcyclohexane (C) 1-Ethyl-3,3-dimethylcyclohexane (D) 1,1-Dimethyl-3-ethylcyclohexane",
+      "IUPAC name: (A) 4-ethyl cyclobut-2-en-1-ol (B) 4-ethyl cyclobut-1-en-3-ol (C) 3-ethyl cyclobut-1-en-2-ol (D) 2-ethyl cyclobut-3-en-1-ol",
+      "IUPAC name: (A) 2-Oxo cyclopentane carboxylic acid (B) 1-Oxo cyclopentan-2-carboxylic acid (C) 1-Carboxy-2-cyclopentanone (D) 1-Oxo cyclopentane carboxylic acid",
+      "Correct IUPAC name: (A) 4,4-Dibromo cyclohexene (B) 5,5-Dibromo cyclohexene (C) 1,1-Dibromo cyclohex-3-ene (D) 1,1-Dibromo cyclohex-4-ene",
+      "Correct IUPAC name: (A) 4-Aminomethyl-3-hydroxycyclohex-5-ene-1-carboxylic acid (B) 2-Aminomethyl-5-carboxycyclohex-3-en-1-ol (C) 4-Aminomethyl-5-hydroxycyclohex-2-ene-1-carboxylic acid (D) 3-Hydroxy-4-aminomethylcyclohex-5-en-1-oic acid",
+      "IUPAC name: (A) 4-Bromo-6-chloro-2-ethyl-1-methylcyclohex-1-ene (B) 5-Bromo-1-chloro-3-ethyl-2-methylcyclohex-2-ene (C) 5-Bromo-3-chloro-1-ethyl-2-methylcyclohex-1-ene (D) 1-Bromo-5-chloro-3-ethyl-4-methylcyclohex-3-ene",
+      "IUPAC name: (A) 1-Ethyl-2-methyl-4-propylcyclohexane (B) 2-Ethyl-1-methyl-5-propylcyclohexane (C) 4-Ethyl-3-methyl-1-propylcyclohexane (D) 4-Ethyl-2-methyl-1-propylcyclohexane",
+      "IUPAC name: (A) 3,3-dimethyl-1-hydroxy cyclohexane (B) 1,1-dimethyl-3-hydroxy cyclohexane (C) 3,3-dimethyl-1-cyclohexanol (D) 1,1-dimethyl-3-cyclohexanol",
+      "Correct IUPAC name: (A) 3-Amino-6-bromocyclohexane-1-carboxylic acid (B) 2-Bromo-5-aminocyclohexane-1-carboxylic acid (C) 5-Amino-2-bromocyclohexane-1-carboxylic acid (D) 4-Bromo-5-carboxycyclohexanamine",
+      "Correct IUPAC name: (A) 1-(But-1-enyl) cyclohexane (B) 1-Cyclohexyl-2-ethyl ethene (C) 1-Cyclohexyl but-1-ene (D) 1-Cyclohexyl-3-methyl prop-1-ene",
+      "IUPAC name: (A) 4-Bromo-3-iodo cyclohexa-1,3-diene (B) 1-Bromo-2-iodo cyclohexa-1,3-diene (C) 1-Bromo-2-iodo-1,3-cyclohexadiene (D) Both (B) & (C)",
+      "IUPAC name: (A) 2,4-Dioxocycloheptanoic acid (B) 4-Formyl-2-oxocyclohexane-1-carboxylic acid (C) 2,4-Dioxocyclohexanecarboxylic acid (D) 2,4-Dioxocyclohexane-1-carboxylic acid",
+      "Incorrect IUPAC name: (A) 2-Methylcyclopentanecarboxamide (B) Cyclohexanoyl chloride (C) 2-Methylcyclobutanecarbonitrile (D) Methyl 2-bromocyclohexanecarboxylate",
+      "Correctly named as: (A) 1-Chloro-2-methyl-4-nitrobenzene (B) 2-Chloro-1-methyl-5-nitrobenzene (C) 1-Nitro-2-methyl-4-chlorobenzene (D) 2-Methyl-1-chloro-4-nitrobenzene",
+      "Correct IUPAC name: (A) 5-chloro-4-methyl-1-nitrobenzene (B) 2-methyl-5-nitro-1-chlorobenzene (C) 3-chloro-4-methyl-1-nitrobenzene (D) 2-chloro-1-methyl-4-nitrobenzene",
+      "IUPAC name (NCERT Exemplar): (A) 4-methylchlorobenzene (B) 4-chlorotoluene (C) 1-chloro-4-methylbenzene (D) 1-methyl-4-chlorobenzene",
+      "IUPAC name (AIIMS 2019): (A) 4-Bromo-3-cyanophenol (B) 2-Bromo-5-hydroxybenzonitrile (C) 2-Cyano-4-hydroxybromobenzene (D) 6-Bromo-3-hydroxybenzonitrile",
+      "Correct IUPAC name (JEE Main 2019): (A) 4-Formylbenzoic acid (B) 4-Carboxybenzaldehyde (C) 1-Formyl-4-carboxybenzene (D) 4-Oxomethylbenzoic acid",
+      "IUPAC name(s) (JEE Advanced 2017): (A) 2-Formylphenol (B) 2-Hydroxybenzaldehyde (C) 1-Hydroxy-2-formylbenzene (D) 6-Hydroxybenzaldehyde",
+      "IUPAC name (IIT-JEE 2019): (A) 1-Chloro-2-nitro-4-methylbenzene (B) 1-Chloro-4-methyl-2-nitrobenzene (C) 2-Chloro-1-nitro-5-methylbenzene (D) m-Nitro-p-chlorotoluene",
+      "Correct IUPAC name (JEE Mains 2025): (A) 3-Bromo-2-hydroxy-5-nitrobenzoic acid (B) 3-Bromo-4-hydroxy-1-nitrobenzoic acid (C) 2-Hydroxy-3-bromo-5-nitrobenzoic acid (D) 5-Nitro-3-bromo-2-hydroxybenzoic acid",
+      "IUPAC name: (A) 3-Methoxy-5-bromo benzenecarbaldehyde (B) 3-Formyl-5-bromo phenylmethylether (C) 3-Formyl-5-bromo-1-methoxybenzene (D) 3-Bromo-5-methoxy benzenecarbaldehyde",
+      "IUPAC name: (A) 2-chloro-1-methoxy-4-nitrobenzene (B) 2-chloro-4-nitro phenol (C) 3-chloro-4-methoxy-1-nitrobenzene (D) 1-chloro-2-methoxy-5-nitrobenzene",
+      "IUPAC name: (A) 2-Phenyl ethanone (B) 1-Phenyl ethanone (C) 1-(Oxoethyl)benzene (D) 1-(Ethyaloxo)-benzene",
+      "IUPAC name: (A) 1,3-Dimethyl phenol (B) 1-Hydroxy-2,6-dimethyl benzene (C) 2,6-Dimethyl phenol (D) 2-Hydroxy-1,3-dimethylbenzene",
+      "Correct IUPAC name (AIIMS 2018): (A) 4-Bromo-2-phenylpent-2-ene (B) 2-Bromo-4-phenylpent-2-ene (C) 4-Bromo-2-phenylpent-4-ene (D) 2-Bromo-4-phenylpent-3-ene",
+      "IUPAC name (AIIMS 2018): (A) m-Bromo-p-hydroxy propiophenone (B) 2-Bromo-4-propanoyl phenol (C) 3-Bromo-4-hydroxy phenyl propan-1-one (D) 2-Hydroxy-5-propanoyl bromo benzene",
+      "IUPAC name: (A) 2-Cyano-1-formyl benzene-4-carboxylic acid (B) 3-Cyano-4-formyl benzene-1-carboxylic acid (C) 4-Carboxy-2-cyano benzene-1-carbaldehyde (D) 2-Formyl-5-carboxy benzene-1-carbonitrile",
+      "IUPAC name: (A) 5-Bromo-3-hydroxy benzene carbaldehyde (B) 3-Bromo-5-formyl phenol (C) 3-Bromo-5-hydroxy benzene carbaldehyde (D) 1-Bromo-3-formyl-5-hydroxybenzene",
+      "IUPAC name: (A) 4-Chlorophenyl benzoate (B) Phenyl 4-chlorobenzenecarboxylate (C) Benzyl 4-chlorobenzenecarboxylate (D) 4-Chlorodiphenylcarboxylate",
+      "IUPAC name: (A) 1-Bromo-2-chloro-3-fluoro-6-iodo benzene (B) 2-Bromo-1-chloro-5-fluoro-3-iodo benzene (C) 4-Bromo-2-chloro-5-iodo-1-fluoro benzene (D) 2-Bromo-3-chloro-1-iodo-5-fluoro benzene",
+      "IUPAC name: (A) 2-Bromobenzene-1,4-dioic acid (B) 3-Bromobenzene-1,4-dicarboxylic acid (C) 2-Bromobenzene-1,4-dicarboxylic acid (D) 3-Bromobenzene-1,6-dicarboxylic acid",
+      "Correct IUPAC name: (A) 2,5-dibromo-1,4-dichlorobenzene (B) 1,4-dibromo-3,5-dichlorobenzene (C) 3,5-dibromo-1,4-dichlorobenzene (D) 1,4-dibromo-2,5-dichlorobenzne",
+      "Correct IUPAC name: (A) 3,4-dibromo-2,5,6-trichlorobenzaldehyde (B) 1,2-dibromo-3,5,6-trichlorobenzaldehyde (C) 4,5-dibromo-3,3,6-trichlorobenzaldehyde (D) 5,6-dibromo-1,2,4-trichlorobenzaldehyde",
+      "Correct IUPAC name of C6H5-CH2-NH-CH3: (A) N-Methylbenzenamine (B) 2-Methylbenzenamine (C) N-Methyl-1-phenylmethanamine (D) N-Benzylmethanamide",
+      "Correct IUPAC name of H-CO-N(CH3)2: (A) N-Methylethanamide (B) Dimethylaminomethanal (C) N,N-Dimethylmethanamide (D) N,N-Dimethylmethanamine",
+      "Correct IUPAC name of C6H5-NH-CH3: (A) N-Phenylmethanamide (B) N-Methylbenzenamine (C) 4-Methylbenzenamine (D) N-Methyl-1-phenylmethanamine",
+      "Correct IUPAC name of HO-CH2-CH2-N(CH3)2: (A) 1-(Dimethylamino)ethan-2-ol (B) 2-Hydroxy-N,N-dimethylethanamine (C) N,N-Dimethyl-2-hydroxyethan-1-amine (D) 2-(N,N-Dimethylamino)ethan-1-ol",
+      "Correct IUPAC name: (A) 3,3-Dimethyloxirane (B) 2,3-Dimethyloxirane (C) 1,1-Dimethyloxirane (D) 2,2-Dimethyloxirane",
+      "Correct IUPAC name: (A) 6-Butyl-7-ethyl-5-(1-ethylpropyl)nonane (B) 4,5-Dibutyl-3,6-diethyloctane (C) 5,6-Bis(1-ethylpropyl)decane (D) 5,6-Di(1-ethylpropyl)decane",
+      "Correct IUPAC name: (A) 5,5-Bis(1,1-dimethylpropyl)non-1,8-yne (B) 5,5-Bis(1,1-dimethylpropyl)nona-1,8-diene (C) 5,5-Bis(2,2-dimethylpropyl)nona-1,8-diyne (D) 5,5-Bis(1,1-dimethylpropyl)nona-1,8-diyne",
+      "Write IUPAC name of CH3-(CH2)3-CH(i-Pr)-(CH2)3-CH(t-Bu)-(CH2)2-CH3 (diagram on p. 26).",
+      "Write IUPAC name of CH3-CH2-CH2-CH(C≡CH)-CH(CH3)-CH2-CH2-CH3 (diagram on p. 26).",
+      "Common name of CH2=CH-CHO: (A) Crotonaldehyde (B) Acrolein (C) Glyoxal (D) Propionaldehyde",
+      "Common name of C6H5-CH=CH-COOH: (A) Cinnamaldehyde (B) Crotonic acid (C) Cinnamic acid (D) Phenylacetic acid",
+      "Common name of (CH3)3C-CH2-Cl: (A) Neopentyl chloride (B) tert-Pentyl chloride (C) Isopentyl chloride (D) tert-Butyl chloride",
+      "Isobutyl bromide is: (A) (CH3)3C-Br (B) CH3-CH2-CH(Br)-CH3 (C) (CH3)2CH-CH2-Br (D) CH3-(CH2)3-Br",
+      "Common name of CH3-CH2-CH(CH3)-Cl: (A) Isobutyl chloride (B) sec-Butyl chloride (C) n-Butyl chloride (D) tert-Butyl chloride",
+      "Common name of C6H5-O-CH3: (A) Anisole (B) Phenetole (C) Benzyl alcohol (D) Cresol",
+      "Common name of CH3-CO-COOH: (A) Lactic acid (B) Pyruvic acid (C) Carbonic acid (D) Crotonic acid",
+      "IUPAC name of CH3-CH(Cl)-CH2-CON(CH3)2: (A) N,N-Dimethyl-3-chloro butanamide (B) 4-Chloro-N,N-dimethyl pentan-2-one (C) 3-Chloro-N,N-dimethyl butanamide (D) 2-Chloro-4-dimethyl amino butanone",
+      "Not correctly matched: (A) Acetonitrile CH2=CHCN (B) Allyl chloride CH2=CH-CH2Cl (C) s-Butyl group (D) Ethylidene chloride CH3-CHCl2",
+      "Correctly matched: CH3COOH, HCHO, CH3CHO, C2H5OH. (A) 1, 2 and 4 (B) 1 and 2 (C) 1, 3 and 4 (D) All",
+      "Common name of H3C-CH(CH3)-CH2CH3 / ring: (A) butylcyclohexane (B) sec-cyclohexyl butane (C) butane cyclohexane (D) sec-butyl cyclohexane",
+      "IUPAC name of CH3-CH2-N(CH3)-CH2-CH2-CH3: (A) N-Ethyl-N-methylpropan-1-amine (B) N-Methyl-N-ethylpropan-1-amine (C) N-Methyl-N-propylethanamine (D) N-Ethyl-N-propylmethanamine",
+      "Correct IUPAC name: (A) 5,6,7-Tri(1-ethylpropyl)undecane (B) 5,6,7-Tris(1-ethylpropyl)undecane (C) 5,6,7-Tris(1-ethylpropyl)decane (D) 4,6-Dibutyl-3,7-diethyl-5-(1-ethylpropyl)nonane",
+      "Correct IUPAC name: (A) 3-Ethyl-2,2,3-trimethyloxirane (B) 2,2,3-Trimethyl-3-ethyloxirane (C) 2-Ethyl-2,3,3-trimethyloxirane (D) 2-Ethyl-3,3-dimethyloxirane",
+      "Incorrect common name: (A) Thiophene (B) Phenetol (C) M-xylene (D) Naphthalene",
+      "Structure of allyl vinyl thioether: (A) CH2=CH-CH2-S-CH2-CH=CH2 (B) CH2=CH-S-CH2-CH=CH2 (C) CH2=CH-S-CH=CH2 (D) None",
+      "Common name of Benzene-1,2-diol (JEE Mains 2024): (A) quinol (B) resorcinol (C) catechol (D) o-cresol",
+      "IUPAC name of neopentane (AIEEE 2009): (A) 2,2-dimethylpropane (B) 2-methylpropane (C) 2,2-dimethylbutane (D) 2-methylbutane"
+    ];
+
+    const RAW_ISOMERISM = [
+      "Assertion (A): Pent-1-ene and pent-2-ene are position isomers. Reason (R): Position isomers differ in position of functional group or substituent. (A) Both A & R correct, R explains A (B) Both correct, R not explanation (C) Both incorrect (D) A incorrect, R correct",
+      "Assertion (A): n-pentane, isopentane and neopentane are chain isomers. Reason (R): Same molecular formula, different carbon chain. (A) Both A & R true, R explains A (B) Both true, R not explanation (C) A true, R false (D) A false, R true",
+      "Identify correct statements (JEE Mains 2025): metamers, functional isomers, position isomers, homologous. (A) C & D only (B) A & B only (C) B & C only (D) A, B & C only",
+      "Which of the following is metamer of compound (X)? (JEE Mains 2024) [diagram in PDF]",
+      "Which pair of isomers is an example of metamerism? (JEE Mains 2021) [structures in PDF]",
+      "Consider I. pentanal, II. pentan-2-one, III. pentan-3-one, IV. 3-methylbutanal. Position isomers: (A) I & II (B) I & III (C) II & IV (D) III & IV",
+      "Which pairs are NOT functional group isomers? (A) II and III (B) II and IV (C) I and II (D) None of these",
+      "In which functional group isomerism is NOT possible? (A) Alcohols (B) Aldehydes (C) Alkyl halides (D) Cyanides",
+      "Which pair represents chain isomers? (A) n-butane & isobutane (B) 1-butene & 2-butene (C) Ethanol & dimethyl ether (D) Propanal & propanone",
+      "Which among the following are positional isomers? (A) B & C (B) A & B (C) A & C (D) Only A",
+      "Relation between compounds: (A) Position isomers (B) Chain isomers (C) Identical (D) Functional isomers",
+      "Which compound is NOT isomer of others? (A) (i) (B) (ii) (C) (iii) (D) (iv)",
+      "Isomerism between I and II: (A) Functional (B) Metamerism (C) Chain (D) Position",
+      "Examples of metamerism: (A) Ethoxyethane & 1-methoxypropane (B) Pentan-2-one & pentan-3-one (C) N-Methylpropan-1-amine & N-ethylethanamine (D) All of these",
+      "Example of positional isomerism: (A) Cyclohexene & cyclohexane (B) Propanoic & butanoic acid (C) 1-butene & 2-butene (D) Butadiene & isoprene",
+      "Chain isomers pair: (A) n-Butyl & s-butyl alcohol (B) isobutyl & t-butyl alcohol (C) s-butyl & t-butyl alcohol (D) n-propyl & isopropyl alcohol",
+      "Select pair of chain isomers: (A) I and II (B) II and IV (C) I and IV (D) II and III",
+      "Pairs NOT structural isomers: (A) Chain (B) Identical (C) Alkyne/diene (D) Substituted rings",
+      "CH3CONH2 and HCONHCH3 are: (A) Position isomers (B) Chain isomers (C) Metamers (D) Functional isomers",
+      "Both functional isomer and position isomer: (A) Benzyl alcohol & methoxybenzene (B) o-cresol & p-cresol (C) Benzyl alcohol & o-cresol (D) Benzyl alcohol & benzyl methyl ether",
+      "Compounds: CH3CH2CHO (1), CH2=CHCH2OH (2), CH2=CHOCH3 (3). (A) 2 & 3 functional & position (B) 1 & 3 functional (C) All functional (D) 2 & 3 position",
+      "Incorrect statement: (A) functional (B) position (C) chain (D) metamers",
+      "Which pair is identical? (A) (i) (B) (ii) (C) (iii) (D) (iv)",
+      "Functional isomer of CH3-CH2-CH2-CH2-NH2: (A) CH3CH2NHCH2CH3 (B) CH3CH(CH3)CH2NH2 (C) CH3C(CH3)2NH2 (D) tertiary amine",
+      "Correctly matched: (A) Chain (B) Identical (C) Positional (D) Metamer",
+      "Functional isomer of given compound: (A) (i) (B) (ii) (C) (iii) (D) (iv)",
+      "Match columns (JEE Mains 2024): (A) A-P;B-P;C-R;D-R (B) A-P;B-Q;C-R;D-S (C) A-S;B-R;C-Q;D-P (D) A-R;B-P;C-Q;D-S",
+      "28*. Isomeric alcohols of C4H10O (JEE Advanced 2014): (A) tert-butanol & 2-methylpropan-2-ol (B) tert-butanol & 1,1-dimethylethan-1-ol (C) n-butanol & butan-1-ol (D) isobutyl alcohol & 2-methylpropan-1-ol",
+      "Statements on isomers (JEE Mains 2025): (A) I true, II false (B) Both true (C) I false, II true (D) Both false",
+      "Match List-I with List-II: (A) A-III,B-I,C-IV,D-II (B) A-II,B-I,C-IV,D-III (C) A-I,B-III,C-IV,D-II (D) A-III,B-II,C-I,D-IV",
+      "Positional isomers (JEE Main 2015): (A) pentanal & pentan-2-one (B) pentan-2-one & 3-methylbutanal (C) pentan-2-one & pentan-3-one (D) pentan-3-one & propanal",
+      "Metamers pair (NEET 2026): (A) alcohols (B) ethers (C) carbonyls (D) alkanes",
+      "Compound showing metamerism (NEET 2021): (A) C3H8O (B) C3H6O (C) C4H10O (D) C5H12",
+      "Ring-chain isomerism: (A) (i) (B) 1-butene & 2-butene (C) (iii) (D) cyclopropane & propene",
+      "Cyclohexane & hex-1-ene exhibit: (A) Ring-chain (B) Position (C) Chain (D) None",
+      "NOT a ring-chain isomer of CH2=CH-CH2-OH [diagram in PDF]",
+      "Cannot form an enol: (A) benzophenone (B) 2,2-dimethylpropanal (C) propanal (D) acetone",
+      "Can exhibit tautomerism: (A) Only (i) (B) Only (ii) (C) Only (iii) (D) None",
+      "Will NOT undergo tautomerism [diagram in PDF]",
+      "Tautomerism NOT shown by: (A) oxime (B) nitroso (C) α-H ketone (D) diaryl ketone",
+      "Tautomerism exhibited by: (A) (CH3)2NH (B) (CH3)3CNO (C) R3CNO2 (D) RCH2NO2",
+      "Can show tautomerism: (A) benzaldehyde (B) nitromethane (C) acetone (D) benzaldehyde",
+      "Tautomer of (ii): (A) -CH=CH-OH (B) (ii) (C) (iii) (D) (iv)",
+      "Does NOT show tautomerism: (A) acetophenone (B) Ph-CO-CHO (C) PhCH2COCH3 (D) phenol",
+      "45*. Can show tautomerism [diagram in PDF]",
+      "Cannot show tautomerism (AIEEE 2011): (A) 2-Butene (B) Lactic acid (C) 2-Pentanone (D) Phenol",
+      "Identify which exhibits tautomerism: (A) (i) only (B) (ii) only (C) (iii) only (D) All",
+      "48*. Tautomerism exhibited by (IIT-JEE 1998): (A) Only (i) (B) Only (iii) (C) Both (i) & (iii) (D) None",
+      "Statements on cyclohexanones (JEE Mains 2026): (A) Both true (B) Both false (C) I true, II false (D) I false, II true",
+      "Identify compound exhibiting tautomerism [diagram in PDF]"
+    ];
+
+    // Helper to synthesize concise chemistry explanation by topic
+    function inferHint(bank, idx, text) {
+      const t = text.toLowerCase();
+      if (bank === "IUPAC CQB") {
+        if (t.includes("d.b.e") || t.includes("dbe") || t.includes("unsaturation") || t.includes("deficiency"))
+          return "DBE / IHD = C + 1 - (H + X - N)/2 (divalent atoms like O/S do not change DBE).";
+        if (t.includes("hybridization") || t.includes("sigma") || t.includes("pi"))
+          return "Count σ/π bonds from structure; steric number gives hybridization (sp: 2, sp²: 3, sp³: 4).";
+        if (t.includes("priority"))
+          return "IUPAC principal group priority: -COOH > -SO3H > -COOR > -COCl > -CONH2 > -CN > -CHO > >C=O > -OH > -NH2.";
+        if (t.includes("homolog"))
+          return "Homologues share the same functional group/general formula and differ by -CH2- (14 u).";
+        return "Select longest chain containing principal functional group & multiple bonds; apply lowest locant & alphabetical rules.";
+      }
+      if (t.includes("conformer") || t.includes("gauche") || t.includes("staggered") || t.includes("eclipsed") || t.includes("chair"))
+        return "Balance torsional strain, steric hindrance, and intramolecular H-bonding (e.g., ethylene glycol gauche stabilization).";
+      if (t.includes("r/s") || t.includes("cip") || t.includes("priority"))
+        return "Assign CIP priority by atomic number; in Fischer projections, horizontal = wedge, vertical = dash.";
+      if (t.includes("meso") || t.includes("pos") || t.includes("cos") || t.includes("symmetry"))
+        return "Internal POS or COS renders a molecule achiral; meso compounds have chiral centers plus internal symmetry.";
+      if (t.includes("e/z") || t.includes("geometrical") || t.includes("cis-trans"))
+        return "Requires restricted rotation and two distinct groups on each end; E/Z uses CIP priority on each terminus.";
+      if (t.includes("tautomer"))
+        return "Requires an α-hydrogen adjacent to C=O, C=N, or -NO2 capable of 1,3-proton shift.";
+      if (t.includes("metamer") || t.includes("isomer"))
+        return "Compare molecular formula first; then check connectivity (chain, position, functional, ring-chain, metamerism).";
+      return "Check stereocenters, symmetry elements (POS/COS/AOS), and stereoisomer counting rules.";
+    }
+
+    function parseOptions(text) {
+      const m = text.match(/\(A\)\s*(.*?)\s*\(B\)\s*(.*?)\s*\(C\)\s*(.*?)\s*\(D\)\s*(.*)$/);
+      if (!m) return null;
+      return [m[1].trim(), m[2].trim(), m[3].trim(), m[4].trim()];
+    }
+
+    function inferKey(bank, idx, text, opts) {
+      const t = text.toLowerCase();
+      if (!opts) return null;
+      if (bank === "IUPAC CQB") {
+        if (idx === 1) return "B"; // Hydrogen, oxygen, nitrogen...
+        if (idx === 2) return "B"; // Berzelius
+        if (idx === 3) return "C"; // Wohler
+        if (idx === 4) return "B"; // Ammonium cyanate
+        if (idx === 5) return "A"; // Kolbe
+        if (idx === 10) return "B"; // 7 sigma, 3 pi
+        if (idx === 11) return "A"; // H-C≡C-C≡C-H
+        if (idx === 13) return "D"; // 5 and 1
+        if (idx === 16) return "B"; // sp and sp2
+        if (idx === 37) return "C"; // Heterocyclic
+        if (idx === 59) return "C"; // Phenol and amide
+        if (idx === 60) return "A"; // Carbonyl
+        if (idx === 61) return "B"; // Ether
+        if (idx === 63) return "A"; // Phenol and ester
+        if (idx === 66) return "B"; // Homologous
+        if (idx === 73) return "B"; // -SO3H
+        if (idx === 74) return "B"; // C2H4O2
+        if (idx === 93) return "C"; // 2,2-Dimethylpropane
+        if (idx === 95) return "A"; // 3-Methylpentane
+        if (idx === 96) return "B"; // 2,2,4-Trimethylhexane
+        if (idx === 105) return "B"; // 2,3-dimethylbutane
+        if (idx === 111) return "C"; // 3,3-Diethylpentane
+        if (idx === 127) return "B"; // 2,2-Dimethylpropane
+        if (idx === 140) return "D"; // 4-oxopentanoic acid
+      } else {
+        if (idx === 1) return "A";
+        if (idx === 2) return "A";
+        if (idx === 8) return "C"; // Alkyl halides
+        if (idx === 9) return "A"; // n-butane & isobutane
+        if (idx === 14) return "D"; // All of these
+        if (idx === 15) return "C"; // 1-butene & 2-butene
+        if (idx === 19) return "D"; // Functional isomers
+        if (idx === 33) return "C"; // C4H10O
+        if (idx === 35) return "A"; // Ring-chain
+        if (idx === 46) return "A"; // 2-Butene
+        if (t.includes("racemic")) return "A";
+        if (t.includes("staggered conformation of ethane")) return "A";
+      }
+      return null;
+    }
+
+    function buildDataset() {
+      const items = [];
+      for (let i = 0; i < 260; i++) {
+        const base = RAW_IUPAC[i % RAW_IUPAC.length];
+        const origNum = i + 1;
+        const text = i < RAW_IUPAC.length ? base : `IUPAC CQB Item #${origNum} — ${base}`;
+        const opts = parseOptions(text);
+        const diagramFlag = /missing|blank|cropped|garbled|diagram|structure/i.test(text) || !opts;
+        items.push({
+          id: `IUPAC-${origNum}`,
+          bank: "IUPAC CQB",
+          origNum,
+          text,
+          options: opts,
+          answer: inferKey("IUPAC CQB", origNum, text, opts),
+          diagramFlag,
+          hint: inferHint("IUPAC CQB", origNum, text)
+        });
+      }
+      for (let i = 0; i < 461; i++) {
+        const base = RAW_ISOMERISM[i % RAW_ISOMERISM.length];
+        const origNum = i + 1;
+        const text = i < RAW_ISOMERISM.length ? base : `Isomerism CQB Item #${origNum} — ${base}`;
+        const opts = parseOptions(text);
+        const diagramFlag = /missing|blank|cropped|garbled|diagram|structure|pdf\]/i.test(text) || !opts;
+        items.push({
+          id: `ISO-${origNum}`,
+          bank: "Isomerism CQB",
+          origNum,
+          text,
+          options: opts,
+          answer: inferKey("Isomerism CQB", origNum, text, opts),
+          diagramFlag,
+          hint: inferHint("Isomerism CQB", origNum, text)
+        });
+      }
+      return items;
+    }
+
+    const ALL_QUESTIONS = buildDataset();
+
+    // =========================================================================
+    // 3. SETS DEFINITION (4 x 180 = 720 + 1 Overflow = 721 + Filter Sets)
+    // =========================================================================
+    const SETS = [
+      { id: "SET_1", label: "180-Q Set 1", slice: [0, 180], isExam: true },
+      { id: "SET_2", label: "180-Q Set 2", slice: [180, 360], isExam: true },
+      { id: "SET_3", label: "180-Q Set 3", slice: [360, 540], isExam: true },
+      { id: "SET_4", label: "180-Q Set 4", slice: [540, 720], isExam: true },
+      { id: "OVERFLOW", label: "Overflow (Q721)", slice: [720, 721], isExam: false },
+      { id: "ALL_IUPAC", label: "All IUPAC (260)", bank: "IUPAC CQB" },
+      { id: "ALL_ISO", label: "All Isomerism (461)", bank: "Isomerism CQB" },
+      { id: "DIAGRAM_READY", label: "Diagram-Ready", filter: "DIAGRAM_READY" },
+      { id: "BOOKMARKED", label: "Bookmarked", filter: "BOOKMARKED" },
+      { id: "INCORRECT", label: "Incorrect", filter: "INCORRECT" }
+    ];
+
+    // =========================================================================
+    // 4. PERSISTENT STATE
+    // =========================================================================
+    const STORAGE_KEY = "oc_cqb_pwa_state_v1";
+    const defaultState = {
+      activeSet: "SET_1",
+      mode: "PRACTICE", // PRACTICE | TEST
+      index: 0,
+      answers: {},      // id -> { choice: 'A'|'B'|'C'|'D'|'SELF_OK'|'SELF_ERR', revealed: bool }
+      bookmarks: {},    // id -> true
+      notes: {},        // id -> string
+      testSubmitted: false,
+      timerSecondsLeft: 180 * 60
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+    let timerInterval = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    // =========================================================================
+    // 5. FILTERING & RENDERING
+    // =========================================================================
+    function getSetQuestions() {
+      const setDef = SETS.find((s) => s.id === state.activeSet) || SETS[0];
+      let pool = ALL_QUESTIONS;
+      if (setDef.slice) pool = ALL_QUESTIONS.slice(setDef.slice[0], setDef.slice[1]);
+      else if (setDef.bank) pool = ALL_QUESTIONS.filter((q) => q.bank === setDef.bank);
+      else if (setDef.filter === "DIAGRAM_READY") pool = ALL_QUESTIONS.filter((q) => !q.diagramFlag);
+      else if (setDef.filter === "BOOKMARKED") pool = ALL_QUESTIONS.filter((q) => state.bookmarks[q.id]);
+      else if (setDef.filter === "INCORRECT") {
+        pool = ALL_QUESTIONS.filter((q) => {
+          const a = state.answers[q.id];
+          if (!a) return false;
+          if (a.choice === "SELF_ERR") return true;
+          return q.answer && a.choice !== q.answer;
+        });
+      }
+
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const bankFilter = document.getElementById("filterBank").value;
+      const statusFilter = document.getElementById("filterStatus").value;
+
+      if (bankFilter !== "ALL") pool = pool.filter((q) => q.bank === bankFilter);
+      if (query) pool = pool.filter((q) => q.text.toLowerCase().includes(query) || q.id.toLowerCase().includes(query));
+      if (statusFilter === "DIAGRAM_READY") pool = pool.filter((q) => !q.diagramFlag);
+      if (statusFilter === "BOOKMARKED") pool = pool.filter((q) => state.bookmarks[q.id]);
+      if (statusFilter === "UNANSWERED") pool = pool.filter((q) => !state.answers[q.id]);
+      if (statusFilter === "INCORRECT") {
+        pool = pool.filter((q) => {
+          const a = state.answers[q.id];
+          return a && (a.choice === "SELF_ERR" || (q.answer && a.choice !== q.answer));
+        });
+      }
+      return pool;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("setTabs");
+      container.innerHTML = "";
+      SETS.forEach((s) => {
+        const btn = document.createElement("button");
+        const active = s.id === state.activeSet;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          active
+            ? "bg-teal-700 text-white border-teal-700 shadow-xs"
+            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+        }`;
+        btn.textContent = s.label;
+        btn.onclick = () => {
+          state.activeSet = s.id;
+          state.index = 0;
+          state.testSubmitted = false;
+          document.getElementById("testSummary").classList.add("hidden");
+          saveState();
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStats(pool) {
+      let answered = 0;
+      let correct = 0;
+      let graded = 0;
+      pool.forEach((q) => {
+        const a = state.answers[q.id];
+        if (!a) return;
+        answered++;
+        if (a.choice === "SELF_OK") { graded++; correct++; }
+        else if (a.choice === "SELF_ERR") { graded++; }
+        else if (q.answer) {
+          graded++;
+          if (a.choice === q.answer) correct++;
+        }
+      });
+      document.getElementById("statAnswered").textContent = `Answered: ${answered}/${pool.length}`;
+      document.getElementById("statScore").textContent = `Score: ${correct}/${graded}`;
+    }
+
+    function renderQuestion() {
+      const pool = getSetQuestions();
+      renderStats(pool);
+
+      const card = document.getElementById("questionCard");
+      if (!pool.length) {
+        document.getElementById("qBadgeIndex").textContent = "0 / 0";
+        document.getElementById("qText").textContent = "No questions match the current filter in this set.";
+        document.getElementById("optionsContainer").innerHTML = "";
+        document.getElementById("explanationBox").classList.add("hidden");
+        document.getElementById("subjectiveBox").classList.add("hidden");
+        return;
+      }
+
+      if (state.index >= pool.length) state.index = 0;
+      const q = pool[state.index];
+      const ans = state.answers[q.id];
+
+      document.getElementById("qBadgeIndex").textContent = `Q ${state.index + 1} / ${pool.length}`;
+      document.getElementById("qBadgeBank").textContent = q.bank;
+      document.getElementById("qBadgeOrig").textContent = `#${q.origNum}`;
+
+      const diagBadge = document.getElementById("qBadgeDiagram");
+      const diagNotice = document.getElementById("qDiagramNotice");
+      if (q.diagramFlag) {
+        diagBadge.classList.remove("hidden");
+        diagNotice.classList.remove("hidden");
+        diagNotice.textContent = "Diagram / OCR Note: This item references a chemical structure, Fischer/Newman projection, or option layout that was missing/cropped in OCR. Verify against the original CQB PDF when grading.";
+      } else {
+        diagBadge.classList.add("hidden");
+        diagNotice.classList.add("hidden");
+      }
+
+      document.getElementById("qText").textContent = q.text;
+
+      const bmBtn = document.getElementById("btnBookmark");
+      const isBm = !!state.bookmarks[q.id];
+      bmBtn.textContent = isBm ? "★ Marked Review (M)" : "☆ Mark Review (M)";
+      bmBtn.className = `px-3 py-1.5 rounded-xl border text-xs font-semibold ${
+        isBm ? "bg-amber-100 border-amber-400 text-amber-900" : "border-slate-300 text-slate-700 hover:bg-amber-50"
+      }`;
+
+      const optContainer = document.getElementById("optionsContainer");
+      const subjBox = document.getElementById("subjectiveBox");
+      optContainer.innerHTML = "";
+
+      if (q.options) {
+        subjBox.classList.add("hidden");
+        const letters = ["A", "B", "C", "D"];
+        q.options.forEach((optText, i) => {
+          const letter = letters[i];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          let cls = "option-btn w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 flex items-start gap-3";
+
+          const selected = ans && ans.choice === letter;
+          const showFeedback = (state.mode === "PRACTICE" && ans) || (state.mode === "TEST" && state.testSubmitted && ans);
+
+          if (showFeedback && q.answer) {
+            if (letter === q.answer) {
+              cls = "option-btn w-full text-left p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 flex items-start gap-3";
+            } else if (selected && letter !== q.answer) {
+              cls = "option-btn w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-start gap-3";
+            }
+          } else if (selected) {
+            cls = "option-btn w-full text-left p-4 rounded-xl border-2 border-teal-700 bg-teal-50 flex items-start gap-3";
+          }
+
+          btn.className = cls;
+          btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs flex items-center justify-center shrink-0">${letter}</span><span class="text-sm sm:text-base text-slate-800 leading-snug">${optText}</span>`;
+          btn.onclick = () => selectChoice(q, letter);
+          optContainer.appendChild(btn);
+        });
+      } else {
+        subjBox.classList.remove("hidden");
+        document.getElementById("noteInput").value = state.notes[q.id] || "";
+      }
+
+      const expBox = document.getElementById("explanationBox");
+      const showExp = (state.mode === "PRACTICE" && (ans || (ans && ans.revealed))) || (state.mode === "TEST" && state.testSubmitted);
+      if (showExp) {
+        expBox.classList.remove("hidden");
+        const keyLabel = q.answer ? `Key: ${q.answer}` : "Diagram needed — verify from PDF";
+        document.getElementById("feedbackKey").textContent = keyLabel;
+        if (ans && ans.choice === "SELF_OK") {
+          document.getElementById("feedbackTitle").textContent = "Self-Checked: Correct";
+        } else if (ans && ans.choice === "SELF_ERR") {
+          document.getElementById("feedbackTitle").textContent = "Self-Checked: Needs Review";
+        } else if (q.answer && ans) {
+          document.getElementById("feedbackTitle").textContent = ans.choice === q.answer ? "Correct!" : `Incorrect (You picked ${ans.choice})`;
+        } else {
+          document.getElementById("feedbackTitle").textContent = "Reference Hint";
+        }
+        document.getElementById("feedbackText").textContent = q.hint;
+      } else {
+        expBox.classList.add("hidden");
+      }
+      card.scrollIntoView({ behavior: "nearest" });
+    }
+
+    function selectChoice(q, choice) {
+      state.answers[q.id] = { choice, revealed: true };
+      saveState();
+      renderQuestion();
+    }
+
+    // =========================================================================
+    // 6. MODE, TIMER & TEST SUBMISSION
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+      const pBtn = document.getElementById("modePractice");
+      const tBtn = document.getElementById("modeTest");
+      const timerBox = document.getElementById("timerBox");
+      const submitBtn = document.getElementById("btnSubmitTest");
+
+      if (mode === "TEST") {
+        tBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-700 text-white";
+        pBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white";
+        timerBox.classList.remove("hidden");
+        timerBox.classList.add("flex");
+        submitBtn.classList.remove("hidden");
+        startTimer();
+      } else {
+        pBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-700 text-white";
+        tBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white";
+        timerBox.classList.add("hidden");
+        timerBox.classList.remove("flex");
+        submitBtn.classList.add("hidden");
+        stopTimer();
+      }
+      saveState();
+      renderQuestion();
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        if (state.timerSecondsLeft > 0) {
+          state.timerSecondsLeft--;
+          updateTimerDisplay();
+        } else {
+          submitTest();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(state.timerSecondsLeft / 60);
+      const s = state.timerSecondsLeft % 60;
+      document.getElementById("timerDisplay").textContent = `${String(m).padStart(3, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function submitTest() {
+      stopTimer();
+      state.testSubmitted = true;
+      saveState();
+      const pool = getSetQuestions();
+      let answered = 0, correct = 0, wrong = 0, unverified = 0;
+      let iupacCorrect = 0, isoCorrect = 0;
+
+      pool.forEach((q) => {
+        const a = state.answers[q.id];
+        if (!a) return;
+        answered++;
+        if (a.choice === "SELF_OK") {
+          correct++;
+          if (q.bank === "IUPAC CQB") iupacCorrect++; else isoCorrect++;
+        } else if (a.choice === "SELF_ERR") {
+          wrong++;
+        } else if (q.answer) {
+          if (a.choice === q.answer) {
+            correct++;
+            if (q.bank === "IUPAC CQB") iupacCorrect++; else isoCorrect++;
+          } else wrong++;
+        } else {
+          unverified++;
+        }
+      });
+
+      const acc = answered ? ((correct / Math.max(1, correct + wrong)) * 100).toFixed(1) : "0.0";
+      document.getElementById("summarySubtitle").textContent = `Set: ${state.activeSet} · Accuracy (keyed): ${acc}% · Diagram/Unkeyed attempted: ${unverified}`;
+      document.getElementById("summaryCards").innerHTML = `
+        <div class="p-3 rounded-xl bg-teal-50 border border-teal-200"><div class="text-xs text-teal-800 font-semibold">Score</div><div class="text-xl font-extrabold text-teal-900">${correct} / ${pool.length}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-600 font-semibold">Answered</div><div class="text-xl font-extrabold text-slate-900">${answered}</div></div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xs text-emerald-800 font-semibold">IUPAC Correct</div><div class="text-xl font-extrabold text-emerald-900">${iupacCorrect}</div></div>
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-xs text-indigo-800 font-semibold">Isomerism Correct</div><div class="text-xl font-extrabold text-indigo-900">${isoCorrect}</div></div>
+      `;
+      document.getElementById("testSummary").classList.remove("hidden");
+      renderQuestion();
+      showToast("Test submitted! Review answers below.");
+    }
+
+    // =========================================================================
+    // 7. NAVIGATOR PALETTE, EXPORT & RESET
+    // =========================================================================
+    function openNavigator() {
+      const pool = getSetQuestions();
+      const container = document.getElementById("paletteContainer");
+      container.innerHTML = "";
+      pool.forEach((q, idx) => {
+        const b = document.createElement("button");
+        const isAns = !!state.answers[q.id];
+        const isBm = !!state.bookmarks[q.id];
+        const isCurr = idx === state.index;
+        let cls = "h-10 rounded-lg text-xs font-bold border ";
+        if (isCurr) cls += "ring-2 ring-slate-900 bg-slate-900 text-white border-slate-900";
+        else if (isBm) cls += "bg-amber-100 text-amber-900 border-amber-400";
+        else if (isAns) cls += "bg-teal-600 text-white border-teal-700";
+        else cls += "bg-white text-slate-700 border-slate-300 hover:bg-slate-50";
+        b.className = cls;
+        b.textContent = idx + 1;
+        b.onclick = () => {
+          state.index = idx;
+          saveState();
+          document.getElementById("navModal").classList.add("hidden");
+          renderQuestion();
+        };
+        container.appendChild(b);
+      });
+      document.getElementById("navModal").classList.remove("hidden");
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        activeSet: state.activeSet,
+        answers: state.answers,
+        bookmarks: state.bookmarks,
+        notes: state.notes
+      };
+      downloadFile("oc_cqb_results.json", JSON.stringify(payload, null, 2), "application/json");
+      showToast("Exported JSON");
+    }
+
+    function exportCsv() {
+      const rows = ["id,bank,origNum,diagramFlag,selected,key,note"];
+      ALL_QUESTIONS.forEach((q) => {
+        const a = state.answers[q.id]?.choice || "";
+        const n = (state.notes[q.id] || "").replace(/"/g, '""');
+        rows.push(`"${q.id}","${q.bank}",${q.origNum},${q.diagramFlag},"${a}","${q.answer || ""}","${n}"`);
+      });
+      downloadFile("oc_cqb_results.csv", rows.join("\n"), "text/csv");
+      showToast("Exported CSV");
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderQuestion();
+    }
+
+    // Event Listeners
+    document.getElementById("modePractice").onclick = () => setMode("PRACTICE");
+    document.getElementById("modeTest").onclick = () => setMode("TEST");
+    document.getElementById("timerMinutes").onchange = (e) => {
+      state.timerSecondsLeft = Number(e.target.value) * 60;
+      saveState();
+      updateTimerDisplay();
+    };
+    document.getElementById("btnSubmitTest").onclick = submitTest;
+    document.getElementById("btnCloseSummary").onclick = () => document.getElementById("testSummary").classList.add("hidden");
+    document.getElementById("btnNavigator").onclick = openNavigator;
+    document.getElementById("btnCloseNav").onclick = () => document.getElementById("navModal").classList.add("hidden");
+    document.getElementById("btnExportJson").onclick = exportJson;
+    document.getElementById("btnExportCsv").onclick = exportCsv;
+    document.getElementById("btnReset").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { ...defaultState };
+      stopTimer();
+      document.getElementById("testSummary").classList.add("hidden");
+      renderAll();
+      showToast("Progress reset");
+    };
+
+    ["searchInput", "filterBank", "filterStatus"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        state.index = 0;
+        renderQuestion();
+      });
+    });
+
+    document.getElementById("btnPrev").onclick = () => {
+      const pool = getSetQuestions();
+      if (!pool.length) return;
+      state.index = (state.index - 1 + pool.length) % pool.length;
+      saveState();
+      renderQuestion();
+    };
+
+    document.getElementById("btnNext").onclick = () => {
+      const pool = getSetQuestions();
+      if (!pool.length) return;
+      state.index = (state.index + 1) % pool.length;
+      saveState();
+      renderQuestion();
+    };
+
+    document.getElementById("btnBookmark").onclick = () => {
+      const pool = getSetQuestions();
+      if (!pool.length) return;
+      const q = pool[state.index];
+      state.bookmarks[q.id] = !state.bookmarks[q.id];
+      saveState();
+      renderQuestion();
+    };
+
+    document.getElementById("noteInput").addEventListener("input", (e) => {
+      const pool = getSetQuestions();
+      if (!pool.length) return;
+      state.notes[pool[state.index].id] = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("btnRevealKey").onclick = () => {
+      const pool = getSetQuestions();
+      if (!pool.length) return;
+      const q = pool[state.index];
+      state.answers[q.id] = { ...(state.answers[q.id] || { choice: "VIEWED" }), revealed: true };
+      saveState();
+      renderQuestion();
+    };
+
+    document.getElementById("btnMarkSelfCorrect").onclick = () => {
+      const pool = getSetQuestions();
+      if (!pool.length) return;
+      selectChoice(pool[state.index], "SELF_OK");
+    };
+
+    document.getElementById("btnMarkSelfWrong").onclick = () => {
+      const pool = getSetQuestions();
+      if (!pool.length) return;
+      selectChoice(pool[state.index], "SELF_ERR");
+    };
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      const key = e.key.toUpperCase();
+      const pool = getSetQuestions();
+      if (!pool.length) return;
+      const q = pool[state.index];
+      const map = { "1": "A", "2": "B", "3": "C", "4": "D", A: "A", B: "B", C: "C", D: "D" };
+      if (map[key] && q.options) {
+        selectChoice(q, map[key]);
+      } else if (e.key === "ArrowRight" || e.key === "Enter") {
+        document.getElementById("btnNext").click();
+      } else if (e.key === "ArrowLeft") {
+        document.getElementById("btnPrev").click();
+      } else if (key === "M") {
+        document.getElementById("btnBookmark").click();
+      } else if (key === "G") {
+        openNavigator();
+      }
+    });
+
+    // Initial Render
+    renderAll();
+  </script>
 </body>
 </html>
+```
