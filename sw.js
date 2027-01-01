@@ -4,8 +4,8 @@ const ASSETS = [
   'index.html',
   'app.js',
   'manifest.webmanifest',
-  'icon-192.png',
-  'icon-512.png'
+  'icon-192.svg',
+  'icon-512.svg'
 ];
 
 self.addEventListener('install', (e) => {

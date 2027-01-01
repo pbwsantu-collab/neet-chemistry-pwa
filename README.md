@@ -30,6 +30,6 @@ Open the URL → Install / Add to Home Screen.
 - `app.js` – question bank + quiz engine
 - `sw.js` – service worker
 - `manifest.webmanifest` – PWA manifest
-- icons
+- SVG icons
 
-Live: open `index.html` after serving.
+Repo: https://github.com/pbwsantu-collab/neet-chemistry-pwa
