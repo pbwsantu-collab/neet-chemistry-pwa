@@ -6,30 +6,19 @@ Offline Progressive Web App for NEET Chemistry practice.
 - **180 questions** per paper
 - **180-minute timer**
 - NEET marking: **+4** correct, **−1** wrong
-- Works completely offline after first load
-- Installable on phone & desktop
 
-## Categories
-1. Mixed chemistry
-2. IUPAC naming
-3. Isomerism
-4. Structures with diagrams
+## Getting the working version with all questions
 
-## How to run
+The complete single-file version (all questions + engine in one HTML) is available in the conversation artifacts as:
 
-```bash
-npx serve .
-# or
-python -m http.server 8080
-```
+**`neet-chem-single.html`**
 
-Open the URL → Install / Add to Home Screen.
+Download it and open it directly in your browser. No server required for the quiz.
 
-## Files
-- `index.html` – shell + styles
-- `app.js` – question bank + quiz engine
-- `sw.js` – service worker
-- `manifest.webmanifest` – PWA manifest
-- SVG icons
+(The `index-single.html` currently in this repo is a placeholder. Use the artifact file instead.)
 
-Repo: https://github.com/pbwsantu-collab/neet-chemistry-pwa
+## Multi-file version (this repo)
+
+- `index.html` + `app.js` + `sw.js` + manifest + icons
+
+You can enable **GitHub Pages** (Settings → Pages → Deploy from branch `main`) to get a permanent public link.
